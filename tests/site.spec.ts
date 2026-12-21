@@ -26,6 +26,8 @@ const pages = [
   { path: '/', heading: 'Collection Paradise', title: /^Convivial Technologies/, nav: 'Home' },
   { path: '/trydemo', heading: 'Try a demo', title: /^Try a demo/, nav: 'Try a demo' },
   { path: '/team', heading: 'Who we are', title: /^Who we are/, nav: 'Who we are' },
+  { path: '/privacypolicy', heading: 'Privacy Policy', title: /^Privacy Policy/, nav: '' },
+  { path: '/gettingstarted', heading: 'Collection Paradise Onboarding', title: /^Getting Started/, nav: '' },
 ]
 
 for (const { path, heading, title, nav } of pages) {
@@ -38,7 +40,9 @@ for (const { path, heading, title, nav } of pages) {
     expect(new URL(page.url()).pathname).toBe(path)
     await expect(page).toHaveTitle(title)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
-    await expect(page.getByRole('navigation', { name: 'Main navigation' }).locator('[aria-current="page"]')).toHaveText(nav)
+    const current = page.getByRole('navigation', { name: 'Main navigation' }).locator('[aria-current="page"]')
+    if (nav) await expect(current).toHaveText(nav)
+    else await expect(current).toHaveCount(0)
     await expect(page.locator('footer.site-footer')).toContainText('contact@collectionparadise.com.au')
     for (const image of await page.locator('img').all()) {
       await image.scrollIntoViewIfNeeded()
@@ -47,6 +51,15 @@ for (const { path, heading, title, nav } of pages) {
     expect(errors).toEqual([])
   })
 }
+
+test('old Squarespace addresses redirect to their new pages', async ({ request }) => {
+  const moved = { '/about': '/team', '/contact': '/#contact', '/demo': '/trydemo', '/trydemo-4': '/trydemo', '/home': '/', '/homebackup': '/', '/homenew2': '/' }
+  for (const [from, to] of Object.entries(moved)) {
+    const response = await request.get(from, { maxRedirects: 0 })
+    expect(response.status(), from).toBe(301)
+    expect(response.headers()['location'], from).toBe(to)
+  }
+})
 
 test('internal links all lead to pages that exist', async ({ page, request }) => {
   const links = new Set<string>()

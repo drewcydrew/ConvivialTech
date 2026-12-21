@@ -25,6 +25,23 @@ function sharedPartials(): Plugin {
   }
 }
 
+/** The redirect rules in render.yaml, so the local preview answers old addresses the way the deployed site does. */
+function renderRedirects(): Map<string, string> {
+  const rules = readFileSync(resolve(root, 'render.yaml'), 'utf8').matchAll(/type:\s*redirect,\s*source:\s*(\S+?),\s*destination:\s*(\S+)\s*\}/g)
+  return new Map([...rules].map(rule => [rule[1], rule[2]]))
+}
+
+function redirects(): Connect.NextHandleFunction {
+  const rules = renderRedirects()
+  return (req, res, next) => {
+    const destination = rules.get((req.url ?? '').split('?')[0])
+    if (!destination) return next()
+    res.statusCode = 301
+    res.setHeader('Location', destination)
+    res.end()
+  }
+}
+
 /**
  * Serve /team from team/index.html without a redirect, the way the Render static host does. `dir` is where the
  * pages live: the project root in development, the build output in preview.
@@ -59,6 +76,8 @@ export default defineConfig({
         home: resolve(root, 'index.html'),
         trydemo: resolve(root, 'trydemo/index.html'),
         team: resolve(root, 'team/index.html'),
+        privacypolicy: resolve(root, 'privacypolicy/index.html'),
+        gettingstarted: resolve(root, 'gettingstarted/index.html'),
         notFound: resolve(root, '404.html'),
       },
     },
@@ -71,6 +90,7 @@ export default defineConfig({
         server.middlewares.use(directoryIndex(server.config.root))
       },
       configurePreviewServer(server) {
+        server.middlewares.use(redirects())
         server.middlewares.use(directoryIndex(resolve(server.config.root, server.config.build.outDir), true))
       },
     },

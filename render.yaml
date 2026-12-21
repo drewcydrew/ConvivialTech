@@ -5,6 +5,15 @@ services:
     runtime: static
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
+    # Addresses from the old Squarespace site that no longer have a page of their own.
+    routes:
+      - { type: redirect, source: /about, destination: /team }
+      - { type: redirect, source: /contact, destination: /#contact }
+      - { type: redirect, source: /demo, destination: /trydemo }
+      - { type: redirect, source: /trydemo-4, destination: /trydemo }
+      - { type: redirect, source: /home, destination: / }
+      - { type: redirect, source: /homebackup, destination: / }
+      - { type: redirect, source: /homenew2, destination: / }
     headers:
       - path: /assets/*
         name: Cache-Control

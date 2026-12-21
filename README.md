@@ -21,9 +21,11 @@ The tests use Playwright 1.63.0, the same version as the Collection Paradise sit
 | `/` | `index.html` |
 | `/trydemo` | `trydemo/index.html` |
 | `/team` | `team/index.html` |
+| `/privacypolicy` | `privacypolicy/index.html` |
+| `/gettingstarted` | `gettingstarted/index.html` |
 | anything else | `404.html` |
 
-The addresses match the old Squarespace site, so existing links keep working.
+The addresses match the old Squarespace site, so existing links keep working. The privacy policy and getting-started pages are not in the navigation, as before. Other old addresses (`/about`, `/contact`, `/demo`, `/trydemo-4`, `/home`, `/homebackup`, `/homenew2`) redirect to the nearest page through the `routes` list in `render.yaml`; the local preview reads the same list.
 
 Each page is plain HTML. The parts every page shares live in `src/partials/` and are placed at build time wherever a page has the matching comment:
 
@@ -57,10 +59,10 @@ The home page video is an embedded Vimeo player, shown with Vimeo's own poster a
 
 ## Deploy on Render
 
-`render.yaml` describes a Static Site: build with `npm ci && npm run build`, publish `dist/`. Every page is a real file, so no rewrite rules are needed, and unknown addresses fall through to `404.html`.
+`render.yaml` describes a Static Site: build with `npm ci && npm run build`, publish `dist/`. Every page is a real file, so no rewrite rules are needed; the `routes` list holds redirects for old addresses, and unknown addresses fall through to `404.html`.
 
 1. Push this repository to GitHub and create the Static Site in Render from it (New > Blueprint, or New > Static Site with the settings above).
-2. Check the `onrender.com` address: `/`, `/trydemo` and `/team` return 200 without redirecting, and a made-up address returns the not-found page.
+2. Check the `onrender.com` address: `/`, `/trydemo` and `/team` return 200 without redirecting, `/about` redirects to `/team`, and a made-up address returns the not-found page. If the site was created as a plain Static Site and not from the blueprint, add the redirects from `render.yaml` by hand under Redirects/Rewrites in the Render dashboard.
 3. Send one message through the contact form and confirm it arrives in Teams.
 4. In Render, add `www.convivialtech.com.au` and `convivialtech.com.au` as custom domains, then point the domain's DNS records at Render as it instructs.
 5. Once the new site is live on the domain, cancel the Squarespace site.
