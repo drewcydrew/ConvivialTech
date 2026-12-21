@@ -1,6 +1,6 @@
 # Convivial Technologies website
 
-The company site for https://www.convivialtech.com.au/. A static site built with Vite and TypeScript, with no framework and no backend. It replaces the earlier Squarespace site and shares its look with the Collection Paradise site (collectionparadise.com.au).
+The company site for https://www.convivialtech.com.au/. A static site built with Vite and TypeScript, with no framework and no backend. It replaces the earlier Squarespace site and keeps that site's content, layout and look, so the move is not noticeable to visitors.
 
 ## Run it
 
@@ -27,18 +27,19 @@ The addresses match the old Squarespace site, so existing links keep working.
 
 Each page is plain HTML. The parts every page shares live in `src/partials/` and are placed at build time wherever a page has the matching comment:
 
-- `<!--head-->`: icons, fonts, the light/dark first-paint script, stylesheet and script.
-- `<!--header-->`: site name, navigation, "Contact us", theme and menu buttons.
-- `<!--contact-->`: the "Contact us to learn more" band and form.
-- `<!--footer-->`: footer links, contact details and the copyright year (`{{year}}` is the build year).
+- `<!--head-->`: icons, fonts, stylesheet and script.
+- `<!--header-->`: site name, navigation and the mobile menu button.
+- `<!--form-->`: the contact form (used on Try a demo, and inside the contact band).
+- `<!--contact-->`: the home page's "Contact us to learn more" band, which includes the form.
+- `<!--footer-->`: location, contact details and the copyright year (`{{year}}` is the build year).
 
 The `data-page` attribute on each page's `<html>` tag marks the matching navigation link as current. `vite.config.ts` does this work.
 
-To change wording, edit the page's HTML file, or the partial for shared text. To add a page, create `<name>/index.html`, add it to `build.rollupOptions.input` in `vite.config.ts`, add a link in `src/partials/header.html` and `footer.html`, and add it to `public/sitemap.xml`.
+To change wording, edit the page's HTML file, or the partial for shared text. To add a page, create `<name>/index.html`, add it to `build.rollupOptions.input` in `vite.config.ts`, add a link in `src/partials/header.html`, and add it to `public/sitemap.xml`.
 
 ## Styling
 
-`src/style.css` holds everything. The colours, fonts, buttons and light/dark themes at the top are the same values as the Collection Paradise site's `src/style.css`; keep them in step if that site's brand colours change. The full-width colour bands (`.band`, `.band-surface`, `.band-teal`, `.band-dark`) carry the layout of the earlier company site.
+`src/style.css` holds everything. It follows the Squarespace site: green `#31685f` header, footer and bands, Manrope headings, pill-shaped form fields, and full-width bands (`.band`, `.band-green`, `.band-light`, `.band-grey`, `.band-black`). Body text uses Atkinson Hyperlegible Next, the typeface of the Collection Paradise site (collectionparadise.com.au). There is one light theme.
 
 ## Contact form
 
@@ -52,7 +53,7 @@ Messages arrive with the subject `Convivial Technologies website enquiry: <name>
 
 ## Video
 
-The home page video is a Vimeo player that loads only when the visitor presses play. To change it, edit `data-video-src` on the `.video-facade` button in `index.html`.
+The home page video is an embedded Vimeo player, shown with Vimeo's own poster and controls. To change it, edit the `src` of the `iframe` inside `.video-frame` in `index.html`.
 
 ## Deploy on Render
 

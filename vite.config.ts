@@ -16,7 +16,7 @@ function sharedPartials(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
-        let out = html.replace(/<!--(head|header|contact|footer)-->/g, (_match, name: string) => partial(name))
+        let out = html.replace('<!--contact-->', partial('contact')).replace(/<!--(head|header|contact|form|footer)-->/g, (_match, name: string) => partial(name))
         const page = /<html[^>]*\sdata-page="([a-z0-9-]+)"/.exec(out)?.[1]
         if (page) out = out.replace(`data-nav="${page}"`, `data-nav="${page}" aria-current="page"`)
         return out.replaceAll('{{year}}', String(new Date().getFullYear()))

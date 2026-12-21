@@ -23,7 +23,7 @@ async function fillForm(page: Page): Promise<void> {
 }
 
 const pages = [
-  { path: '/', heading: 'Convivial Technologies', title: /^Convivial Technologies/, nav: 'Home' },
+  { path: '/', heading: 'Collection Paradise', title: /^Convivial Technologies/, nav: 'Home' },
   { path: '/trydemo', heading: 'Try a demo', title: /^Try a demo/, nav: 'Try a demo' },
   { path: '/team', heading: 'Who we are', title: /^Who we are/, nav: 'Who we are' },
 ]
@@ -39,8 +39,7 @@ for (const { path, heading, title, nav } of pages) {
     await expect(page).toHaveTitle(title)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
     await expect(page.getByRole('navigation', { name: 'Main navigation' }).locator('[aria-current="page"]')).toHaveText(nav)
-    await expect(page.getByRole('heading', { name: 'Contact us to learn more' })).toBeVisible()
-    await expect(page.locator('footer.site-footer')).toContainText(`© ${new Date().getFullYear()} Convivial Technologies`)
+    await expect(page.locator('footer.site-footer')).toContainText('contact@collectionparadise.com.au')
     for (const image of await page.locator('img').all()) {
       await image.scrollIntoViewIfNeeded()
       await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
@@ -65,14 +64,13 @@ test('an unknown address shows the not-found page', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found')
 })
 
-test('the theme toggle switches to dark mode and the choice is kept', async ({ page }) => {
+test('the contact form is on the home and demo pages', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await page.goto('/team')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(page.getByRole('button', { name: 'Switch to light mode' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Contact us to learn more' })).toBeVisible()
+  await expect(page.locator('#contact-form')).toBeVisible()
+  await page.goto('/trydemo')
+  await expect(page.getByRole('heading', { name: 'Try it with your library data' })).toBeVisible()
+  await expect(page.locator('#contact-form')).toBeVisible()
 })
 
 test('the mobile menu opens and closes', async ({ page }) => {
@@ -87,11 +85,10 @@ test('the mobile menu opens and closes', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-test('the video loads only after it is asked for', async ({ page }) => {
+test('the video player is on the home page', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('iframe')).toHaveCount(0)
-  await page.getByRole('button', { name: /Play video/ }).click()
   await expect(page.locator('iframe[src*="player.vimeo.com/video/1214146223"]')).toHaveCount(1)
+  await expect(page.locator('iframe[src*="autoplay=1"]')).toHaveCount(0)
 })
 
 test('"Try it on Android" opens the library partners dialog', async ({ page }) => {
@@ -137,7 +134,7 @@ test('the contact form sends the enquiry and thanks the visitor', async ({ page 
 
 test('the contact form keeps the details when asked to slow down', async ({ page }) => {
   await mockEndpoint(page, route => route.fulfill({ status: 429, headers: { ...cors, 'retry-after': '30' }, json: { success: false } }))
-  await page.goto('/team')
+  await page.goto('/')
   await fillForm(page)
   await page.getByRole('button', { name: 'Send' }).click()
   await expect(page.locator('#contact-status')).toHaveText('Please wait before sending another message. Your details have been kept.')
