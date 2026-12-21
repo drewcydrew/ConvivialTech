@@ -1,0 +1,48 @@
+<section id="contact" class="band band-surface" aria-labelledby="contact-title">
+        <div class="wrap contact-grid">
+          <div>
+            <h2 id="contact-title" class="band-title">Contact us to learn more</h2>
+            <dl class="contact-details">
+              <div><dt>Location</dt><dd>Melbourne, Australia</dd></div>
+              <div><dt>Contact</dt><dd><a href="mailto:contact@collectionparadise.com.au">contact@collectionparadise.com.au</a><br /><a href="tel:+61476101167">0476 101 167</a></dd></div>
+            </dl>
+          </div>
+          <div>
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="field-row">
+                <div class="field">
+                  <label for="contact-first-name">First name <span class="field-required">(required)</span></label>
+                  <input id="contact-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="80" required aria-describedby="contact-first-name-error" />
+                  <p id="contact-first-name-error" class="field-error"></p>
+                </div>
+                <div class="field">
+                  <label for="contact-last-name">Last name <span class="field-required">(required)</span></label>
+                  <input id="contact-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="80" required aria-describedby="contact-last-name-error" />
+                  <p id="contact-last-name-error" class="field-error"></p>
+                </div>
+              </div>
+              <div class="field">
+                <label for="contact-email">Email <span class="field-required">(required)</span></label>
+                <input id="contact-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="contact-email-error" />
+                <p id="contact-email-error" class="field-error"></p>
+              </div>
+              <div class="field">
+                <label for="contact-message">Message</label>
+                <textarea id="contact-message" name="message" rows="6" maxlength="4000"></textarea>
+              </div>
+              <div class="field-trap" aria-hidden="true">
+                <label for="contact-website">Leave this field empty</label>
+                <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Send</button>
+                <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
+            <div id="contact-thanks" class="contact-thanks" tabindex="-1" hidden>
+              <h3>Thank you</h3>
+              <p>Your message has been sent. We will be in touch soon.</p>
+            </div>
+          </div>
+        </div>
+      </section>

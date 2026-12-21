@@ -1,0 +1,65 @@
+# Convivial Technologies website
+
+The company site for https://www.convivialtech.com.au/. A static site built with Vite and TypeScript, with no framework and no backend. It replaces the earlier Squarespace site and shares its look with the Collection Paradise site (collectionparadise.com.au).
+
+## Run it
+
+```
+npm install
+npm run dev        # development server
+npm run build      # type-check and build into dist/
+npm run preview    # serve dist/ the way the host does
+npm run test:browser   # Playwright tests against the built site (run the build first)
+```
+
+The tests use Playwright 1.63.0, the same version as the Collection Paradise site, so both share one installed browser. If the browser is missing, run `npx playwright install chromium`.
+
+## Pages
+
+| Address | File |
+|---|---|
+| `/` | `index.html` |
+| `/trydemo` | `trydemo/index.html` |
+| `/team` | `team/index.html` |
+| anything else | `404.html` |
+
+The addresses match the old Squarespace site, so existing links keep working.
+
+Each page is plain HTML. The parts every page shares live in `src/partials/` and are placed at build time wherever a page has the matching comment:
+
+- `<!--head-->`: icons, fonts, the light/dark first-paint script, stylesheet and script.
+- `<!--header-->`: site name, navigation, "Contact us", theme and menu buttons.
+- `<!--contact-->`: the "Contact us to learn more" band and form.
+- `<!--footer-->`: footer links, contact details and the copyright year (`{{year}}` is the build year).
+
+The `data-page` attribute on each page's `<html>` tag marks the matching navigation link as current. `vite.config.ts` does this work.
+
+To change wording, edit the page's HTML file, or the partial for shared text. To add a page, create `<name>/index.html`, add it to `build.rollupOptions.input` in `vite.config.ts`, add a link in `src/partials/header.html` and `footer.html`, and add it to `public/sitemap.xml`.
+
+## Styling
+
+`src/style.css` holds everything. The colours, fonts, buttons and light/dark themes at the top are the same values as the Collection Paradise site's `src/style.css`; keep them in step if that site's brand colours change. The full-width colour bands (`.band`, `.band-surface`, `.band-teal`, `.band-dark`) carry the layout of the earlier company site.
+
+## Contact form
+
+`src/contact.ts` posts to the anonymous support endpoint that the Collection Paradise "Request a demo" form uses, which delivers to Teams:
+
+```
+https://collection-paradise-dev-server.onrender.com/api/support-tickets/anonymous
+```
+
+Messages arrive with the subject `Convivial Technologies website enquiry: <name>`. To send somewhere else, set `VITE_CONTACT_API_URL` as a build-time variable (on Render, or in `.env.local`) and rebuild. If sending fails, the form keeps what was typed and shows the contact email address.
+
+## Video
+
+The home page video is a Vimeo player that loads only when the visitor presses play. To change it, edit `data-video-src` on the `.video-facade` button in `index.html`.
+
+## Deploy on Render
+
+`render.yaml` describes a Static Site: build with `npm ci && npm run build`, publish `dist/`. Every page is a real file, so no rewrite rules are needed, and unknown addresses fall through to `404.html`.
+
+1. Push this repository to GitHub and create the Static Site in Render from it (New > Blueprint, or New > Static Site with the settings above).
+2. Check the `onrender.com` address: `/`, `/trydemo` and `/team` return 200 without redirecting, and a made-up address returns the not-found page.
+3. Send one message through the contact form and confirm it arrives in Teams.
+4. In Render, add `www.convivialtech.com.au` and `convivialtech.com.au` as custom domains, then point the domain's DNS records at Render as it instructs.
+5. Once the new site is live on the domain, cancel the Squarespace site.
