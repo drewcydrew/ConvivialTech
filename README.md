@@ -23,9 +23,10 @@ The tests use Playwright 1.63.0, the same version as the Collection Paradise sit
 | `/team` | `team/index.html` |
 | `/privacypolicy` | `privacypolicy/index.html` |
 | `/gettingstarted` | `gettingstarted/index.html` |
+| `/showcase` | `showcase/index.html` |
 | anything else | `404.html` |
 
-The addresses match the old Squarespace site, so existing links keep working. The privacy policy and getting-started pages are not in the navigation, as before. Other old addresses (`/about`, `/contact`, `/demo`, `/trydemo-4`, `/home`, `/homebackup`, `/homenew2`) redirect to the nearest page through the `routes` list in `render.yaml`; the local preview reads the same list.
+The addresses match the old Squarespace site, so existing links keep working. The privacy policy and getting-started pages are not in the navigation, as before. The product showcase (`/showcase`) is reachable only by its address: it has no link, is not in the sitemap, and is marked `noindex` so search engines leave it out. To change its videos, edit the `iframe` addresses in `showcase/index.html`; unlisted Vimeo videos need their `h=` code. Other old addresses (`/about`, `/contact`, `/demo`, `/trydemo-4`, `/home`, `/homebackup`, `/homenew2`) redirect to the nearest page through the `routes` list in `render.yaml`; the local preview reads the same list.
 
 Each page is plain HTML. The parts every page shares live in `src/partials/` and are placed at build time wherever a page has the matching comment:
 

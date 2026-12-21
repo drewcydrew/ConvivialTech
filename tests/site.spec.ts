@@ -28,6 +28,7 @@ const pages = [
   { path: '/team', heading: 'Who we are', title: /^Who we are/, nav: 'Who we are' },
   { path: '/privacypolicy', heading: 'Privacy Policy', title: /^Privacy Policy/, nav: '' },
   { path: '/gettingstarted', heading: 'Collection Paradise Onboarding', title: /^Getting Started/, nav: '' },
+  { path: '/showcase', heading: 'Product showcase', title: /^Product showcase/, nav: '' },
 ]
 
 for (const { path, heading, title, nav } of pages) {
@@ -51,6 +52,20 @@ for (const { path, heading, title, nav } of pages) {
     expect(errors).toEqual([])
   })
 }
+
+test('the showcase page has its four videos and stays hidden', async ({ page, request }) => {
+  await page.goto('/showcase')
+  await expect(page.locator('iframe[src*="player.vimeo.com/video/"]')).toHaveCount(4)
+  for (const id of ['1256906062', '1255642951', '1256314458', '1255738542']) {
+    await expect(page.locator(`iframe[src*="player.vimeo.com/video/${id}?h="]`)).toHaveCount(1)
+  }
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('showcase')
+  for (const path of ['/', '/trydemo', '/team', '/privacypolicy', '/gettingstarted']) {
+    await page.goto(path)
+    await expect(page.locator('a[href*="showcase"]'), path).toHaveCount(0)
+  }
+})
 
 test('old Squarespace addresses redirect to their new pages', async ({ request }) => {
   const moved = { '/about': '/team', '/contact': '/#contact', '/demo': '/trydemo', '/trydemo-4': '/trydemo', '/home': '/', '/homebackup': '/', '/homenew2': '/' }

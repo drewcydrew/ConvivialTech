@@ -78,6 +78,7 @@ export default defineConfig({
         team: resolve(root, 'team/index.html'),
         privacypolicy: resolve(root, 'privacypolicy/index.html'),
         gettingstarted: resolve(root, 'gettingstarted/index.html'),
+        showcase: resolve(root, 'showcase/index.html'),
         notFound: resolve(root, '404.html'),
       },
     },
